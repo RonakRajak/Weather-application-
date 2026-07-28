@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="card">
+        <div class="search">
+            <input type="text" placeholder="Enter city name" spellcheck="false">
+            <button><img src="loupe.png" alt="Search"></button>
+        </div>
+
+        <div class="weather">
+            <img src="icons8-rain-cloud-48.png" class="weather-icon" alt="Weather Icon">
+            <h1 class="temp">22°C</h1>
+            <h2 class="city">New York</h2>
+
+            <div class="details">
+                <div class="col">
+                    <img src="humidity.png" alt="Humidity Icon">
+                    <p class="humidity">50%</p>
+                    <p>Humidity</p>
+                </div>
+
+                <div class="col">
+                    <img src="wind.png" alt="Wind Icon">
+                    <p class="wind">15 km/h</p>
+                    <p>Wind Speed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apikey = "ea376c47b5f0d23fffe8c0dbae743c5f";
+        const apiurl = "https://api.openweathermap.org/data/2.5/weather?units=metric&appid=" + apikey + "&q=";
+
+        const searchBox = document.querySelector(".search input");
+        const searchBtn = document.querySelector(".search button");
+        const weatherIcon = document.querySelector(".weather-icon"); // Correct query selector for weather icon
+
+        async function checkweather(city) {
+            try {
+                const response = await fetch(apiurl + city);
+                if (!response.ok) {
+                    throw new Error("City not found");
+                }
+                const data = await response.json();
+
+                // Update weather details on the page
+                document.querySelector(".city").innerHTML = data.name;
+                document.querySelector(".humidity").innerHTML = data.main.humidity + "%";
+                document.querySelector(".temp").innerHTML = Math.round(data.main.temp) + "°C";
+                document.querySelector(".wind").innerHTML = data.wind.speed + " km/h";
+
+                // Update weather icon based on the weather conditions
+                const weatherCondition = data.weather[0].main.toLowerCase(); // Get main weather condition
+                if (weatherCondition === "clouds") {
+                    weatherIcon.src = "cloudy.png";
+                }
+                else if (weatherCondition === "clear") {
+                    weatherIcon.src = "clear.png.png";
+                }
+                else if (weatherCondition === "rain") {
+                    weatherIcon.src = "rain.png.png";
+                }
+
+                else if (weatherCondition === "drizzel") {
+                    weatherIcon.src = "drizzel.png.png";
+                }
+
+                else if (weatherCondition === "mist") {
+                    weatherIcon.src = "mist.png.png";
+                }
+
+                document.querySelector(".weather").style.display = "block";
+
+
+            }
+
+            catch (error) {
+                // Handle errors (e.g., city not found or network issues)
+                alert(error.message || "Something went wrong");
+            }
+        }
+
+        function handleSearch() {
+            const city = searchBox.value.trim();
+            if (city) {
+                checkweather(city);
+            } else {
+                alert("Please enter a city name");
+            }
+        }
+
+        searchBtn.addEventListener("click", handleSearch);
+
+        searchBox.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                handleSearch();
+            }
+        });
+    </script>
+</body>
+
+</html>
